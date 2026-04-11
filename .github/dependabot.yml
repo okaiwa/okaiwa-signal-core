@@ -1,0 +1,38 @@
+version: 2
+
+# ⚠️ SECURITY NOTICE: libsignal updates are SECURITY CRITICAL and should be
+# prioritized immediately. The Signal protocol crate is the foundation of
+# end-to-end encryption — any vulnerability must be patched without delay.
+
+updates:
+  # Cargo (Rust dependencies) — checked DAILY because crypto deps are security-critical
+  - package-ecosystem: "cargo"
+    directory: "/rust"
+    target-branch: "dev"
+    schedule:
+      interval: "daily"
+    commit-message:
+      prefix: "chore(deps):"
+    labels:
+      - "dependencies"
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "dev"
+    schedule:
+      interval: "daily"
+    commit-message:
+      prefix: "chore(deps):"
+    labels:
+      - "dependencies"
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
