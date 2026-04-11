@@ -1,0 +1,101 @@
+name: Watch libsignal releases
+
+on:
+  schedule:
+    # Every day at 08:00 UTC
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  check-libsignal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for new libsignal release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Fetching latest libsignal release..."
+          LATEST_RELEASE=$(gh api repos/signalapp/libsignal/releases/latest --jq '.tag_name')
+          echo "Latest libsignal release: ${LATEST_RELEASE}"
+
+          # File that tracks the last known release
+          TRACKING_FILE=".github/.libsignal-latest-release"
+
+          if [ -f "$TRACKING_FILE" ]; then
+            KNOWN_RELEASE=$(cat "$TRACKING_FILE")
+          else
+            KNOWN_RELEASE=""
+          fi
+
+          echo "Known release: ${KNOWN_RELEASE:-"(none tracked yet)"}"
+
+          if [ "$LATEST_RELEASE" != "$KNOWN_RELEASE" ] && [ -n "$LATEST_RELEASE" ]; then
+            echo "New release detected: ${LATEST_RELEASE} (was: ${KNOWN_RELEASE:-"untracked"})"
+
+            RELEASE_URL="https://github.com/signalapp/libsignal/releases/tag/${LATEST_RELEASE}"
+            RELEASE_NOTES=$(gh api repos/signalapp/libsignal/releases/latest --jq '.body // "No release notes available."' | head -100)
+
+            # Check if an issue already exists for this release
+            EXISTING=$(gh issue list \
+              --label "security" \
+              --label "urgent" \
+              --search "libsignal ${LATEST_RELEASE}" \
+              --state open \
+              --json number \
+              --jq 'length')
+
+            if [ "$EXISTING" -gt 0 ]; then
+              echo "Issue already exists for ${LATEST_RELEASE}, skipping."
+            else
+              gh issue create \
+                --title "🔒 libsignal ${LATEST_RELEASE} — security update required" \
+                --label "security" \
+                --label "urgent" \
+                --body "$(cat <<EOF
+          ## New libsignal release detected
+
+          **Version:** \`${LATEST_RELEASE}\`
+          **Release:** ${RELEASE_URL}
+          **Previous tracked version:** \`${KNOWN_RELEASE:-"none"}\`
+
+          ### Why this matters
+          libsignal is the foundation of Okaiwa's end-to-end encryption.
+          Any update may contain **critical security patches** and must be reviewed and integrated promptly.
+
+          ### Release notes
+          ${RELEASE_NOTES}
+
+          ### Action items
+          - [ ] Review the release changelog for security fixes
+          - [ ] Update the libsignal dependency in \`/rust/Cargo.toml\`
+          - [ ] Run the full test suite (\`cargo test\`)
+          - [ ] Verify protocol compatibility with existing clients
+          - [ ] Merge to \`dev\` and validate in staging
+
+          ---
+          *This issue was automatically created by the [signal-watch](.github/workflows/signal-watch.yml) workflow.*
+          EOF
+          )"
+
+              echo "Issue created for libsignal ${LATEST_RELEASE}"
+            fi
+
+            # Update tracking file
+            echo "${LATEST_RELEASE}" > "$TRACKING_FILE"
+
+            # Commit the tracking file update
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add "$TRACKING_FILE"
+            git commit -m "chore: track libsignal ${LATEST_RELEASE}" || echo "No changes to commit"
+            git push || echo "Push failed — tracking file will be updated on next run"
+          else
+            echo "No new release. Current: ${KNOWN_RELEASE}"
+          fi
