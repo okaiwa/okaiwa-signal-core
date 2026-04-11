@@ -10,7 +10,7 @@ repository = "https://github.com/okaiwa/okaiwa-signal-core"
 # libsignal-protocol is not published to crates.io. In production, depend on
 # the Signal Foundation's git repository:
 # libsignal-protocol = { git = "https://github.com/signalapp/libsignal", branch = "main" }
-thiserror = "1"
+thiserror = "2"
 zeroize = { version = "1", features = ["derive"] }
 rand = "0.8"
 
