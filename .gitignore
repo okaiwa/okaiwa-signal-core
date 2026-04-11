@@ -1,0 +1,56 @@
+# Rust
+target/
+Cargo.lock
+
+# Xcode / Swift
+.build/
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+
+# Kotlin / Gradle
+.gradle/
+build/
+*.class
+*.jar
+*.war
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# AI tools
+.claude/
+.cursor/
+.copilot/
+
+# Environment
+.env
+.env.*
+.env.local
+.env.*.local
+
+# Coverage
+*.profraw
+*.profdata
+lcov.info

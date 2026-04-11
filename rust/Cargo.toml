@@ -1,0 +1,19 @@
+[package]
+name = "okaiwa-signal-core"
+version = "0.1.0"
+edition = "2021"
+description = "Okaiwa Signal Protocol implementation — Rust wrapper around libsignal for iOS and Android"
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/okaiwa/okaiwa-signal-core"
+
+[dependencies]
+# libsignal-protocol is not published to crates.io. In production, depend on
+# the Signal Foundation's git repository:
+# libsignal-protocol = { git = "https://github.com/signalapp/libsignal", branch = "main" }
+thiserror = "1"
+zeroize = { version = "1", features = ["derive"] }
+rand = "0.8"
+
+[lib]
+name = "okaiwa_signal_core"
+crate-type = ["staticlib", "cdylib", "rlib"]
