@@ -12,7 +12,7 @@ repository = "https://github.com/okaiwa/okaiwa-signal-core"
 # libsignal-protocol = { git = "https://github.com/signalapp/libsignal", branch = "main" }
 thiserror = "1"
 zeroize = { version = "1", features = ["derive"] }
-rand = "0.8"
+rand = "0.10"
 
 [lib]
 name = "okaiwa_signal_core"
