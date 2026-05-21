@@ -311,7 +311,8 @@ fn dh(private: &[u8; 32], public: &[u8; 32]) -> [u8; 32] {
 ///
 /// Uses the OS CSPRNG. Private key is clamped per RFC 7748.
 fn generate_ratchet_keypair() -> Result<([u8; 32], [u8; 32])> {
-    use rand::RngCore;
+    // `rand` 0.9: fallible RNGs implement `TryRngCore` (was `RngCore` in 0.8).
+    use rand::TryRngCore;
     let mut private = [0u8; 32];
     rand::rngs::OsRng.try_fill_bytes(&mut private).map_err(|e| {
         SignalError::Internal(format!("OS CSPRNG unavailable: {e}"))
