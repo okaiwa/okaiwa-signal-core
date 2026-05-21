@@ -277,7 +277,10 @@ impl PreKeyBundle {
 ///
 /// Returns an error if the OS CSPRNG is unavailable (extremely rare).
 fn getrandom(buf: &mut [u8]) -> Result<()> {
-    use rand::RngCore;
+    // `rand` 0.9 moved fallible RNGs to the `TryRngCore` trait; `OsRng` is a
+    // `TryRngCore` because reading the OS CSPRNG can fail. Behaviour is
+    // unchanged — still the OS CSPRNG, still surfaced as a typed error.
+    use rand::TryRngCore;
     OsRng.try_fill_bytes(buf).map_err(|e| {
         SignalError::Internal(format!("OS CSPRNG unavailable: {e}"))
     })
